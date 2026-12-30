@@ -1,0 +1,461 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rumo ao Estrelato 2027</title>
+<style>
+:root{color-scheme:light;--bg:#1f6b3a;--p:#eef0e6;--t:#15200f;--h:#0f3d20;--ht:#ffe14d;--l:#b9c0ab;--me:#ffe680;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0c2416;--p:#1b241b;--t:#e8eedf;--l:#3d4a3a;--me:#5a4d0c}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0c2416;--p:#1b241b;--t:#e8eedf;--l:#3d4a3a;--me:#5a4d0c}
+body{margin:0;padding:10px;background:var(--bg);color:var(--t);font:14px Tahoma,Verdana,sans-serif}
+main{max-width:640px;margin:auto}
+h1,h2{margin:0;padding:8px;background:var(--h);color:var(--ht);font-size:17px}h2{font-size:14px}
+section{background:var(--p);border:2px outset var(--l);margin-bottom:10px}
+section>div{padding:8px;overflow-x:auto}
+button,input,select,textarea{font:inherit;color:var(--t);background:var(--p);border:2px outset var(--l);padding:7px;margin:3px 2px;max-width:100%}
+button{cursor:pointer;font-weight:bold}textarea{width:95%;height:110px}
+table{width:100%;border-collapse:collapse}td,th{padding:3px;border-bottom:1px solid var(--l);text-align:left}
+tr.me{background:var(--me)}
+.campo{position:relative;aspect-ratio:4/3;background:repeating-linear-gradient(90deg,#2e8b45 0 10%,#27793b 10% 20%);border:3px solid #fff;overflow:hidden}
+.campo i,.campo em,.campo s{position:absolute;transform:translate(-50%,-50%);border-radius:50%;transition:left .3s,top .3s}
+.campo i{width:6.5%;aspect-ratio:1;background:#d32f2f;border:2px solid #fff;color:#fff;font:bold 10px/1 Tahoma;display:flex;align-items:center;justify-content:center}.campo i span{position:absolute;top:100%;white-space:nowrap;font:bold 9px Tahoma;text-shadow:0 0 3px #000,0 0 3px #000;color:#fff}
+.campo b.gl{position:absolute;left:0;top:37%;width:3.5%;height:26%;border:3px solid #fff;border-left:0;background:repeating-linear-gradient(45deg,#fff8 0 1px,transparent 1px 5px)}.campo b.gl.d{left:auto;right:0;border-left:3px solid #fff;border-right:0}.campo i.f{background:#1e3a8a}.campo i.eu{width:8.5%;box-shadow:0 0 0 3px #ffd400,0 0 14px 8px #ffd400;z-index:1}.campo i.eu span{color:#ffe14d;font-size:11px}
+.campo em{width:2.6%;aspect-ratio:1;background:#fff;border:1px solid #000;z-index:2}
+.campo s{left:50%;top:50%;height:36%;aspect-ratio:1;border:2px solid #fff9}.campo u{position:absolute;left:50%;height:100%;border-left:2px solid #fff9}
+#pl{text-align:center;font-size:17px;font-weight:bold}#com{max-height:170px;overflow-y:auto}#com p{margin:4px 0}
+</style></head><body><main><h1>Rumo ao Estrelato 2027</h1><div id="app"></div></main>
+<script src="/config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+const BR=`Flamengo|86|Rossi,Léo Ortiz,Arrascaeta,Lucas Paquetá,Pedro
+Palmeiras|85|Carlos Miguel,Gustavo Gómez,Andreas Pereira,Vitor Roque,Flaco López
+Cruzeiro|82|Cássio,Fabrício Bruno,Lucas Romero,Matheus Pereira,Kaio Jorge
+Fluminense|80|Fábio,Freytes,Martinelli,Canobbio,John Kennedy
+Atlético-MG|79|Everson,Lyanco,Alan Franco,Victor Hugo,Cassierra
+Bahia|79|Ronaldo,Wagner Leonardo,Jean Lucas,Everton Ribeiro,Willian José
+São Paulo|78|Rafael,Alan Franco,Lucas Moura,Luciano,Calleri
+Corinthians|78|Hugo Souza,Gustavo Henrique,Matheus Bidu,Breno Bidon,Garro
+Santos|78|Gabriel Brazão,Arthur,Zé Rafael,Neymar,Gabigol
+Athletico-PR|77|Santos,Arthur Dias,Zapelli,Mendoza,Viveros
+Grêmio|77|Weverton,Kannemann,Villasanti,Bruno Rodrigues,João Klauss
+Vasco|76|Léo Jardim,Thiago Mendes,Andrés Gómez,Carlos Vinícius
+Bragantino|76|Cleiton,Juninho Capixaba,Eduardo Sasha,Isidro Pitta
+Mirassol|73|Walter,Léo Pelé,Reinaldo
+Coritiba|73|Pedro Morisco,Jacy,Josué,Lucas Ronier,Pedro Rocha
+Vitória|72|Lucas Arcanjo,Matheuzinho,Renato Kayzer
+Fortaleza|72|Matheus Pereira,Kauan Rodrigues
+Juventude|69|Edenilson,Vitor Bueno,Thiaguinho
+Novorizontino|69|Neto Moura,Eduardo,Carlos Eduardo,Vinícius
+Vila Nova|68|Maílton,Fabinho`;
+const EU=`Real Madrid|93,Barcelona|91,Manchester City|91,PSG|92,Bayern|91,Liverpool|90,Arsenal|91,Inter de Milão|88,Chelsea|87,Atlético de Madrid|86,Napoli|85,Milan|84,Juventus|84,Borussia Dortmund|84,Manchester United|85,Tottenham|83,Benfica|82,Porto|82,Sporting|81,Ajax|79`;
+const B='Internacional:74,Botafogo:76,Ceará:70,Sport:70,Remo:69,Chapecoense:68,Criciúma:69,Goiás:68,Atlético-GO:68,CRB:66,Cuiabá:66,Operário-PR:65,Náutico:65,Athletic:64,Botafogo-SP:63,São Bernardo:64,Ferroviária:62,Santa Cruz:63,Maringá:61,Inter de Limeira:60';
+const C='Ponte Preta:62,América-MG:64,Avaí:64,Londrina:62,Paysandu:62,Guarani:61,Figueirense:59,Ituano:60,Volta Redonda:61,Amazonas:61,Caxias:59,Brusque:59,Botafogo-PB:58,Floresta:57,Ypiranga-RS:57,Maranhão:57,ABC:58,ASA:56,Barra-SC:57,Anápolis:56,Gama:55,Goiatuba:53,Nacional-AM:53,Uberlândia:57';
+const D='Ferroviário:56,Confiança:56,Itabaiana:54,Tombense:56,CSA:57,Retrô:55,Sampaio Corrêa:55,Treze:53,Campinense:52,Moto Club:50,Altos:52,River-PI:50,Iguatu:52,Maracanã:51,Manaus:53,Portuguesa:55,XV de Piracicaba:53,Joinville:53,Brasil de Pelotas:52,Santo André:52';
+const PN='João,Lucas,Gabriel,Matheus,Pedro,Rafael,Bruno,Felipe,Thiago,Vitor,Caio,Igor,Diego,André,Wesley,Kauã,Renan,Danilo,Juninho,Marlon'.split(',');
+const SN='Silva,Santos,Souza,Lima,Alves,Costa,Rocha,Ribeiro,Gomes,Martins,Araújo,Barbosa,Moura,Nunes,Teixeira,Freitas,Cardoso,Moreira,Batista,Farias'.split(',');
+function elenco(n){
+ const r=[...clubs[n].e];let h=[...n].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);
+ while(r.length<22){h=(Math.imul(h,1103515245)+12345)>>>0;const x=PN[(h>>>8)%20]+' '+SN[(h>>>18)%20]+'*';if(!r.includes(x))r.push(x)}
+ return r;
+}
+const REAL=['Edenilson','Vitor Bueno'].map(n=>n+' é reforço do Juventude').concat('Wagner Leonardo vai do Grêmio para o Bahia','Grêmio confirma João Klauss e Bruno Rodrigues','Léo Pelé chega ao Mirassol por empréstimo','Vila Nova oficializa o atacante Fabinho','Novorizontino confirma o meia Vinícius').map(t=>'[Real, dez/2026] '+t);
+const clubs={};
+BR.split('\n').forEach(l=>{const[n,f,e]=l.split('|');clubs[n]={f:+f,e:e.split(','),lg:'Série A'}});
+[['B',B],['C',C],['D',D]].forEach(([g,t])=>t.split(',').forEach(l=>{const[n,f]=l.split(':');clubs[n]={f:+f,e:[],lg:'Série '+g}}));
+EU.split(',').forEach(l=>{const[n,f]=l.split('|');clubs[n]={f:+f,e:[],lg:'Liga Europa de Elite'}});
+const EST=Object.entries({
+'Paulistão':'Palmeiras,Corinthians,São Paulo,Santos,Bragantino,Mirassol,Novorizontino,Botafogo-SP,São Bernardo,Ferroviária,Inter de Limeira,Ponte Preta,Guarani,Ituano,Portuguesa,XV de Piracicaba,Santo André',
+'Carioca':'Flamengo,Fluminense,Vasco,Botafogo,Volta Redonda',
+'Mineiro':'Atlético-MG,Cruzeiro,América-MG,Athletic,Uberlândia,Tombense',
+'Gaúcho':'Grêmio,Internacional,Juventude,Caxias,Ypiranga-RS,Brasil de Pelotas',
+'Paranaense':'Athletico-PR,Coritiba,Operário-PR,Londrina,Maringá',
+'Catarinense':'Chapecoense,Criciúma,Avaí,Figueirense,Brusque,Barra-SC,Joinville',
+'Cearense':'Fortaleza,Ceará,Floresta,Ferroviário,Iguatu,Maracanã',
+'Pernambucano':'Sport,Náutico,Santa Cruz,Retrô',
+'Goiano':'Atlético-GO,Goiás,Vila Nova,Anápolis,Goiatuba',
+'Regional Nordeste':'Bahia,Vitória,CRB,ASA,CSA,ABC,Botafogo-PB,Treze,Campinense,Confiança,Itabaiana,Maranhão,Sampaio Corrêa,Moto Club,Altos,River-PI',
+'Regional Norte e Centro-Oeste':'Remo,Paysandu,Amazonas,Nacional-AM,Manaus,Cuiabá,Gama'
+}).map(([n,l])=>{const t=l.split(',');if(t.length%2){const x='Seleção do Interior ('+n+')';clubs[x]={f:50,e:[],lg:'Amador'};t.push(x)}return[n,t]});
+const est=()=>EST.find(e=>e[1].includes(S.club));
+const $=i=>document.getElementById(i),R=n=>Math.random()*n|0,K='rae2027';
+const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+let S=null,tab='jogo',msg='';
+try{const v=JSON.parse(localStorage.getItem(K));if(v){S=v;for(const n in S.el)clubs[n].e=S.el[n];for(const n in S.lg)clubs[n].lg=S.lg[n]}}catch(e){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}publica()};
+const box=(t,c)=>`<section><h2>${t}</h2><div>${c}</div></section>`;
+const btn=(t,a)=>`<button onclick="${a}">${t}</button>`;
+const ovr=()=>Math.round(Object.values(S.at).reduce((a,b)=>a+b)/4);
+const lg=()=>Object.keys(clubs).filter(n=>clubs[n].lg==clubs[S.club].lg);
+
+function create(){
+ const nome=$('nm').value.trim()||'Craque',pos=$('ps').value;
+ const at={Finalização:60,Passe:60,Físico:60,Técnica:62};
+ if(pos=='Atacante')at.Finalização=68;if(pos=='Meia')at.Passe=68;
+ if(pos=='Zagueiro')at.Físico=68;if(pos=='Goleiro')at.Técnica=68;
+ S={nome,pos,at,age:17,year:2027,club:$('cl').value,conf:50,xp:0,el:{},hist:[],titulos:[]};
+ S.sala=guarda('raeSala');season();render();
+}
+function noticia(t){S.news=S.news||[...REAL];S.news.unshift(t);S.news.length=Math.min(S.news.length,40)}
+function janela(){
+ const br=Object.keys(clubs).filter(n=>clubs[n].lg=='Série A');
+ for(let i=0;i<5;i++){
+  const tem=br.filter(n=>clubs[n].e.length>2);if(!tem.length)return;
+  const de=um(tem),para=um(br.filter(n=>n!=de)),j=clubs[de].e[1+R(clubs[de].e.length-1)];
+  S.el[de]=clubs[de].e=clubs[de].e.filter(x=>x!=j);S.el[para]=clubs[para].e=[...clubs[para].e,j];
+  noticia(`[Jogo, ${S.year}] ${esc(j)} troca ${de} por ${para}`);
+ }
+}
+function propostas(media){
+ const teto=ovr()+(media-6.5)*7+(S.age<23?5:2),todos=Object.keys(clubs).filter(n=>n!=S.club&&clubs[n].lg!='Amador'&&(clubs[n].lg.startsWith('Série')||ovr()>=76));
+ let l=todos.filter(n=>clubs[n].f<=teto&&clubs[n].f>=teto-14).sort(()=>Math.random()-.5);
+ if(!l.length)l=todos.sort((a,b)=>Math.abs(clubs[a].f-teto)-Math.abs(clubs[b].f-teto));
+ l=l.slice(0,3);l.forEach(n=>noticia(`[Jogo, ${S.year}] ${n} faz proposta por ${esc(S.nome)}`));
+ return l;
+}
+function meio(){janela();S.prop=propostas(S.st.j?S.st.n/S.st.j:6)}
+function acerta(n){S.pre=n;S.prop=[];noticia(`[Jogo, ${S.year}] ${esc(S.nome)} assina pré-contrato com ${n}`);render()}
+function acesso(){
+ const ordem=g=>g==clubs[S.club].lg?classif().map(e=>e[0]):Object.keys(clubs).filter(n=>clubs[n].lg==g).map(n=>[n,clubs[n].f+Math.random()*12]).sort((a,b)=>b[1]-a[1]).map(e=>e[0]);
+ const fixa=g=>{const l=Object.keys(clubs).filter(n=>clubs[n].lg==g),p={};l.forEach(n=>p[n]=0);l.forEach(h=>l.forEach(a=>{if(h!=a){const[x,y]=placarDe(h,a);p[h]+=x>y?3000+x-y:x==y?1000:x-y;p[a]+=y>x?3000+y-x:x==y?1000:y-x}}));return l.sort((a,b)=>p[b]-p[a])};
+ const t={};['A','B','C','D'].forEach(x=>t[x]=(S.sala?fixa:ordem)('Série '+x));
+ [['A','B',4],['B','C',4],['C','D',2]].forEach(([cima,baixo,k])=>{
+  t[cima].slice(-k).forEach(n=>S.lg[n]=clubs[n].lg='Série '+baixo);
+  t[baixo].slice(0,k).forEach(n=>{S.lg[n]=clubs[n].lg='Série '+cima;noticia(`[Jogo, ${S.year}] ${n} sobe para a Série ${cima}`)});
+ });
+}
+function season(){
+ const e=est();S.fase=e?'est':'nac';montar(e?e[1]:lg());
+ S.st={j:0,g:0,a:0,n:0};S.log='Pré-temporada. Boa sorte!';S.offers=null;S.prop=[];S.lg=S.lg||{};S.news=S.news||[...REAL];janela();
+}
+function montar(t){
+ const a=[...t],r=[];
+ for(let i=0;i<t.length-1;i++){
+  r.push(Array.from({length:t.length/2},(_,j)=>{const p=[a[j],a[a.length-1-j]];return i%2?p.reverse():p}));
+  a.splice(1,0,a.pop());
+ }
+ S.fix=r.concat(r.map(d=>d.map(p=>[p[1],p[0]])));
+ S.rod=0;S.tab={};t.forEach(n=>S.tab[n]={p:0,v:0,gp:0,gc:0});
+S.log='Pré-temporada. Boa sorte!';S.offers=null;
+}
+function pois(l){let k=0,p=Math.random(),L=Math.exp(-l),s=L,t=L;while(p>s&&k<8){t*=l/++k;s+=t}return k}
+function escala(){const d=ovr()+S.conf/8-clubs[S.club].f;return d>=-6?'Titular':d>=-18?'Reserva':'Fora dos relacionados'}
+
+const um=a=>a[R(a.length)];
+function prep(){
+ const status=escala(),[h,a]=S.fix[S.rod].find(p=>p.includes(S.club)),casa=h==S.club,d=(clubs[h].f-clubs[a].f)/18;
+ const[x,y]=placarDe(h,a),ev=[];
+ const joga=status=='Titular'||(status=='Reserva'&&Math.random()<.6),entra=status=='Titular'?0:60;
+ const w={Atacante:.38,Meia:.2,Zagueiro:.06,Goleiro:0}[S.pos];
+ [x,y].forEach((n,lado)=>{while(n--){const e={m:1+R(90),lado};
+  if(joga&&lado==(casa?0:1)&&e.m>entra){const q=Math.random();
+   if(q<w*(S.at.Finalização/70))e.eu='g';else if(S.pos!='Goleiro'&&q<(w+.2)*(S.at.Passe/75))e.eu='a'}
+  ev.push(e)}});
+ return{h,a,casa,status,joga,entra,x,y,ev,lm:0};
+}
+function play(choice,m){
+ m=m||prep();let txt='';
+ S.fix[S.rod].forEach(([h,a])=>{
+  const d=(clubs[h].f-clubs[a].f)/18;
+  let[x,y]=placarDe(h,a);
+  if(h==m.h){
+   x=m.x;y=m.y;
+   if(m.joga){
+    let bonus=0;
+    if(choice){
+     const at={chutar:'Finalização',passar:'Passe',driblar:'Técnica',firme:'Físico'}[choice];
+     if(Math.random()<.15+(S.at[at]-50)/90){
+      bonus=1.2;txt+='Você acertou o lance! ';
+      if(!S.sala&&(choice=='chutar'||choice=='passar')){m.casa?x++:y++;m.ev.push({m:m.lm,lado:m.casa?0:1,eu:choice=='chutar'?'g':'a',novo:true})}
+     }else{bonus=-.5;txt+='O lance não saiu. '}
+    }
+    const g=m.ev.filter(e=>e.eu=='g').length,as=m.ev.filter(e=>e.eu=='a').length,gs=m.casa?y:x;
+    let nota=6+(ovr()-70)/25+g*.9+as*.6+bonus+(Math.random()-.5)*1.4;
+    if(S.pos=='Goleiro'||S.pos=='Zagueiro')nota+=gs==0?1:-gs*.25;
+    nota=Math.max(3,Math.min(10,nota));
+    const s=S.st;s.j++;s.g+=g;s.a+=as;s.n+=nota;
+    S.conf=Math.max(0,Math.min(100,S.conf+(nota-6.4)*6));
+    S.xp+=Math.max(1,Math.round(nota-4));
+    txt+=`Nota ${nota.toFixed(1)}, ${g} gol(s), ${as} assistência(s).`;
+   }else{S.xp++;S.conf=Math.min(100,S.conf+2);txt='Você não entrou em campo. Treine para ganhar espaço.'}
+   S.log=`<b>${h} ${x} x ${y} ${a}</b><br>${txt}`;
+  }
+  [[h,x,y],[a,y,x]].forEach(([n,f,c])=>{const t=S.tab[n];t.gp+=f;t.gc+=c;t.p+=f>c?3:f==c?1:0;if(f>c)t.v++});
+ });
+ S.rod++;
+ if(S.fase!='est'&&S.rod==(S.fix.length>>1))meio();
+ if(S.rod==S.fix.length)fim();
+}
+const FORM=[[4,50],[20,15],[17,38],[17,62],[20,85],[36,28],[31,50],[36,72],[52,16],[56,50],[52,84]];
+let V=null,timer;
+function nomeDe(lado){return esc(um(elenco(lado?V.m.a:V.m.h).slice(1,11)))}
+function fala(t){$('com').insertAdjacentHTML('afterbegin',`<p><b>${V.t}'</b> ${t}</p>`)}
+function poe(el,x,y){el.style.left=x+'%';el.style.top=y+'%'}
+function placar(){$('pl').innerHTML=`${V.m.h} ${V.g[0]} x ${V.g[1]} ${V.m.a}<br>${V.t}'`}
+function gol(e){
+ V.g[e.lado]++;e.ok=true;grito();poe($('bola'),e.lado?2:98,50);
+ const eu=esc(S.nome),time=e.lado?V.m.a:V.m.h;
+ fala(`⚽ <b>GOOOL do ${time}!</b> `+(e.eu=='g'?`É DELE! ${eu} balança a rede!`:e.eu=='a'?`Passe açucarado de ${eu}, e ${nomeDe(e.lado)} só empurra!`:`${nomeDe(e.lado)} não perdoa!`));
+}
+function move(){
+ const m=V.m,lado=Math.random()<.5+(clubs[m.h].f-clubs[m.a].f)/60?0:1,i=1+R(10);
+ const euI={Goleiro:0,Zagueiro:2,Meia:5,Atacante:9}[S.pos];
+ let bx,by;
+ [...$('campo').querySelectorAll('i')].forEach((el,k)=>{
+  const t=k>10?1:0,j=k%11,[fx,fy]=FORM[j];
+  let x=(t?100-fx:fx)+(j?(lado?-9:9):0)+R(7)-3,y=fy+R(9)-4;
+  poe(el,x,y);if(t==lado&&j==i){bx=x+(t?-3:3);by=y}
+  const meu=m.joga&&V.t>=m.entra&&t==(m.casa?0:1)&&j==euI;el.classList.toggle('eu',meu);
+  const [c1,c2]=cores(t);el.style.background='#'+c1;el.style.borderColor='#'+c2;el.style.color=clara(c1)?'#000':'#fff';
+  const nm=nomes(t)[j];el.innerHTML=[1,2,3,4,6,5,8,10,7,9,11][j]+(nm?`<span>${meu?'★ ':''}${esc(abrev(nm))}</span>`:'');
+ });
+ poe($('bola'),bx,by);return lado;
+}
+function tick(){
+ if(!V||V.fim||V.lance||V.pausa)return;
+ const m=V.m;V.t++;
+ const lado=move(),gols=m.ev.filter(e=>e.m==V.t&&!e.ok);
+ gols.forEach(gol);
+ if(V.t==1)fala('Apita o árbitro! Bola rolando.');
+ if(V.t==45)fala('Fim do primeiro tempo.');
+ if(m.joga&&m.entra&&V.t==m.entra)fala(`Substituição: entra ${esc(S.nome)}!`);
+ if(!gols.length&&Math.random()<.18){
+  const n=nomeDe(lado),o=nomeDe(1-lado),time=lado?m.a:m.h;
+  fala(um([`${n} arrisca de longe, passa raspando!`,`Que defesaça! ${n} quase marcou.`,`${o} chega firme e desarma.`,`${time} troca passes no campo de ataque.`,`Na trave! ${n} não acredita.`,`Falta dura em ${n}. Cartão amarelo para ${o}.`,`Escanteio para o ${time}.`,`${n} cruza na área, a zaga afasta.`]));
+ }
+ placar();
+ if(V.t==m.lm&&!V.feito){
+  V.lance=true;fala(`A bola sobrou para ${esc(S.nome)}...`);
+  $('lance').innerHTML='<b>Sua vez!</b> '+(S.pos=='Goleiro'||S.pos=='Zagueiro'?btn('Jogar firme',"decide('firme')")+btn('Sair jogando',"decide('passar')"):btn('Chutar',"decide('chutar')")+btn('Passar',"decide('passar')")+btn('Driblar',"decide('driblar')"));
+ }else if(V.t>=90)apito();
+}
+function apito(){
+ V.fim=true;clearInterval(timer);
+ if(!V.feito){play(null,V.m);V.feito=true}
+ save();somPara();fala('Fim de jogo!');
+ $('ctl').innerHTML=S.log+'<br>'+btn('Continuar','sair()');
+}
+function decide(c){
+ V.lance=false;V.feito=true;$('lance').innerHTML='';
+ play(c,V.m);save();
+ const novo=V.m.ev.find(e=>e.novo);
+ if(novo)gol(novo);else fala(S.log.includes('acertou')?`Boa! ${esc(S.nome)} leva a melhor no lance.`:'Não deu desta vez!');
+ placar();if(V.t>=90)apito();
+}
+function sair(){V=null;render()}
+function ritmo(v){V.vel=v;V.pausa=!v;clearInterval(timer);if(v)timer=setInterval(tick,450/v)}
+function pular(){V.pausa=false;pulando=true;while(!V.fim&&!V.lance)tick();pulando=false}
+const COR=Object.fromEntries('Flamengo=c11,000;Palmeiras=064,fff;Cruzeiro=039,fff;Fluminense=713,063;Atlético-MG=000,fff;Bahia=05a,d22;São Paulo=fff,d11;Corinthians=fff,000;Santos=fff,000;Athletico-PR=c11,000;Grêmio=08d,000;Vasco=000,fff;Bragantino=fff,d11;Mirassol=fd0,063;Coritiba=fff,064;Vitória=c11,000;Fortaleza=c11,03a;Juventude=063,fff;Novorizontino=fd0,000;Vila Nova=c11,fff;Internacional=d11,fff;Botafogo=000,fff;Ceará=000,fff;Sport=c11,000;Remo=025,fff;Chapecoense=083,fff;Criciúma=fd0,000;Goiás=063,fff;Atlético-GO=c11,000;CRB=c11,fff;Cuiabá=063,fd0;Operário-PR=000,fff;Náutico=c11,fff;Athletic=000,fff;Botafogo-SP=c11,fff;São Bernardo=fd0,000;Ferroviária=712,fff;Santa Cruz=c11,000;Maringá=000,fd0;Inter de Limeira=000,fff;Ponte Preta=fff,000;América-MG=063,000;Avaí=05a,fff;Londrina=6bd,fff;Paysandu=5ad,fff;Guarani=063,fff;Figueirense=000,fff;Ituano=c11,000;Volta Redonda=fd0,000;Amazonas=fd0,000;Caxias=712,fff;Brusque=fd0,063;Botafogo-PB=c11,000;Floresta=063,fff;Ypiranga-RS=063,fd0;Maranhão=c11,03a;ABC=000,fff;ASA=000,fff;Barra-SC=025,fff;Anápolis=c11,fff;Gama=063,fff;Goiatuba=03a,fff;Nacional-AM=03a,fff;Uberlândia=063,fff;Ferroviário=c11,000;Confiança=03a,fff;Itabaiana=c11,03a;Tombense=c11,fff;CSA=03a,fff;Retrô=03a,fd0;Sampaio Corrêa=fd0,c11;Treze=000,fff;Campinense=c11,000;Moto Club=c11,000;Altos=063,fff;River-PI=c11,fff;Iguatu=03a,fff;Maracanã=03a,fff;Manaus=063,fff;Portuguesa=c11,063;XV de Piracicaba=000,fff;Joinville=c11,000;Brasil de Pelotas=c11,000;Santo André=05a,fff;Real Madrid=fff,a80;Barcelona=a04,05a;Manchester City=7cf,fff;PSG=025,c11;Bayern=c11,fff;Liverpool=c11,fff;Arsenal=d11,fff;Inter de Milão=04a,000;Chelsea=03a,fff;Atlético de Madrid=c11,fff;Napoli=09d,fff;Milan=c11,000;Juventus=000,fff;Borussia Dortmund=fd0,000;Manchester United=c11,fff;Tottenham=fff,025;Benfica=c11,fff;Porto=04a,fff;Sporting=063,fff;Ajax=fff,c11'.split(';').map(x=>{const[n,c]=x.split('=');return[n,c.split(',')]}));
+const rgb=c=>[...c].map(d=>parseInt(d,16)),clara=c=>{const[r,g,b]=rgb(c);return r*.3+g*.6+b*.1>9};
+const perto=(a,b)=>rgb(a).reduce((s,v,i)=>s+Math.abs(v-rgb(b)[i]),0)<9;
+function cores(t){
+ const h=COR[V.m.h]||['d33','fff'];if(!t)return h;
+ const a=COR[V.m.a]||['13a','fff'];
+ if(!perto(a[0],h[0]))return a;
+ return!perto(a[1],h[0])?[a[1],a[0]]:['f70','000'];
+}
+const F='https://sopacultural.com/mercado-da-bola-',DP=['doentesporfutebol','https://doentesporfutebol.com.br/mercado-da-bola-2027-contratacoes-dezembro/'],J29=['Sopa Cultural',F+'ontem-29-dezembro-gabigol-andre-vina-vitoria/'],J28=['Sopa Cultural',F+'hoje-28-dezembro-rochet-gabigol-david-neres-sao-paulo/'],J24=['Sopa Cultural',F+'2027-24-dezembro-2026/'],J23=['Sopa Cultural',F+'2027-23-dezembro-2026/'],OP=['O Povo','https://www.opovo.com.br/esportes/futebol/2026/12/27/mercado-da-bola-veja-as-contratacoes-dos-clubes-da-serie-a-2027.html'];
+const OK=[['Edenilson e Vitor Bueno no Juventude',J29],['Vinícius no Novorizontino',J29],['Wagner Leonardo do Grêmio para o Bahia',J28],['João Klauss e Bruno Rodrigues no Grêmio',DP],['Léo Pelé no Mirassol, por empréstimo',DP],['Fabinho no Vila Nova',['O Fluminense','https://ofluminense.com.br/brasileirao-serie-a-19-reforcos-menor-volume-dezembro-2026/']]];
+const ESP=[['Gabigol deve seguir no Santos',J29],['Rochet pode trocar o Internacional pelo Inter Miami',J28],['Mailton encaminhado ao Vila Nova',J24],['São Paulo negocia com o zagueiro Patrick e procura Barletta',J23],['Grêmio encaminha Mandaca, Melk e Jajá',OP],['Vasco aguarda para oficializar Carlos Vinícius, Vitor Mosqueira e Lucas Rodrigues',OP],['Mirassol busca o atacante Spinelli',OP],['Volante Ronald, do Grêmio, pode ir para a Europa',['Correio Braziliense','https://www.correiobraziliense.com.br/esportes/2026/12/7559944-volante-do-gremio-tem-proposta-de-clube-europeu-e-pode-deixar-o-brasil.html']]];
+const lista=l=>l.filter(([t])=>doTime(t)).map(([t,[f,u]])=>`<p>${t}<br><a href="${u}" target="_blank" rel="noopener" style="color:inherit">Fonte: ${f}</a></p>`).join('');
+let LIVE={t:'',l:[]},estado='',buscando=false;
+try{LIVE=JSON.parse(localStorage.getItem('raeNews'))||LIVE}catch(e){}
+let filtro='';
+const doTime=t=>!filtro||new RegExp(`(?<![\\p{L}-])${filtro.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}(?![\\p{L}-])`,'u').test(t);
+const filtros=()=>`<select onchange="filtro=this.value;render()"><option value="">Todos os times</option>${['A','B','C','D'].map(d=>`<optgroup label="Série ${d}">${Object.keys(clubs).filter(n=>clubs[n].lg=='Série '+d).sort((a,b)=>a.localeCompare(b,'pt-BR')).map(n=>`<option ${n==filtro?'selected':''}>${n}</option>`).join('')}</optgroup>`).join('')}</select>`+(filtro?btn('Buscar notícias deste time','atualizar(filtro)'):'');
+const redesenha=()=>{if(!V&&S&&tab=='mercado')render()};
+function aplica(){
+ if(!S)return;
+ LIVE.l.forEach(x=>{const j=x.jogador,p=x.para;if(x.status!='confirmada'||typeof j!='string'||!j||!Object.hasOwn(clubs,p))return;
+  Object.keys(clubs).forEach(n=>{if(n!=p&&clubs[n].e.includes(j))S.el[n]=clubs[n].e=clubs[n].e.filter(k=>k!=j)});
+  if(!clubs[p].e.includes(j))S.el[p]=clubs[p].e=[...clubs[p].e,j];
+ });
+ save();
+}
+async function atualizar(time){
+ if(buscando)return;buscando=true;estado='Buscando notícias...';redesenha();
+ try{
+  const r=await fetch('/api/noticias?time='+encodeURIComponent(time||''));
+  if(!r.ok)throw 0;
+  const l=(await r.json()).filter(x=>x.texto&&/^https:\/\//.test(x.url));
+  if(l.length){LIVE={t:new Date().toLocaleString('pt-BR'),l:[...l,...LIVE.l.filter(a=>!l.some(b=>b.url==a.url))].slice(0,60)};poeL('raeNews',JSON.stringify(LIVE));estado=''}
+  else estado='Nenhuma notícia encontrada.';
+ }catch(e){estado='Não foi possível atualizar agora.'}
+ buscando=false;redesenha();
+}
+const aovivo=()=>`<p>${LIVE.t?'Última atualização: '+esc(LIVE.t):'Ainda sem atualização.'} ${estado}</p>${btn('Atualizar agora','atualizar()')}`+LIVE.l.filter(x=>doTime(x.texto+' '+(x.para||''))).map(x=>`<p><b>${'Notícia'}:</b> ${esc(x.texto)}<br><a href="${esc(x.url)}" target="_blank" rel="noopener" style="color:inherit">Fonte: ${esc(x.fonte||'notícia')}</a></p>`).join('');
+let amigos=[],db=null,enviado='';
+const guarda=k=>{try{return localStorage.getItem(k)||''}catch(e){return''}},poeL=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const sala=()=>S?S.sala||'':guarda('raeSala');
+const uid=guarda('raeId')||Math.random().toString(36).slice(2,10);poeL('raeId',uid);
+function semente(k,fn){
+ if(!sala())return fn();
+ let h=[...sala()+k].reduce((a,c)=>Math.imul(a^c.charCodeAt(0),16777619)>>>0,2166136261);
+ const o=Math.random;
+ Math.random=()=>{h=(h+0x6D2B79F5)>>>0;let t=Math.imul(h^h>>>15,1|h);t^=t+Math.imul(t^t>>>7,61|t);return((t^t>>>14)>>>0)/4294967296};
+ try{return fn()}finally{Math.random=o}
+}
+const placarDe=(h,a)=>semente(S.year+S.fase+h+'|'+a,()=>{const d=(clubs[h].f-clubs[a].f)/18;return[pois(1.35*Math.exp(d)),pois(1.05*Math.exp(-d))]});
+function progresso(){
+ if(S.fimc)return 9999;
+ if(S.offers)return S.year+1;
+ const e=est(),ne=e?e[1].length-1:0,total=ne+2*(Object.keys(clubs).filter(n=>clubs[n].lg==clubs[S.club].lg).length-1);
+ return S.year+((S.fase=='est'?0:ne)+S.rod)/total;
+}
+const outros=()=>amigos.filter(a=>a.id!=uid);
+const atrasados=lim=>S.sala?outros().filter(a=>a.p<lim):[];
+const posso=()=>!atrasados(progresso()-.03).length;
+const espera=l=>'<p>Esperando: '+l.map(a=>esc(a.nome)).join(', ')+'</p>';
+async function publica(){
+ if(!db||!S||!S.sala)return;
+ const d={id:uid,nome:S.nome,club:S.club,ano:S.year,p:progresso(),j:S.st.j,g:(S.gt||0)+S.st.g,a:S.st.a,f:ovr()},t=JSON.stringify(d);
+ if(t==enviado)return;enviado=t;
+ const{error}=await db.from('jogadores').upsert({sala:S.sala,id:uid,dados:d});
+ if(error){enviado='';estadoSala='Erro ao gravar na sala: '+esc(error.message)}
+}
+let estadoSala='';
+let ultimo='';
+async function liga(){
+ const c=sala();if(!c)return;
+ if(!window.supabase||!window.CFG||!CFG.url||!CFG.key){estadoSala='Supabase não configurado.';return}
+ try{db=window.supabase.createClient(CFG.url,CFG.key)}catch(e){estadoSala='Configuração do Supabase inválida.';return}
+ const ler=async()=>{
+  const{data,error}=await db.from('jogadores').select('dados').eq('sala',c);
+  if(error){estadoSala='Erro na sala: '+esc(error.message);return}
+  estadoSala='';amigos=data.map(x=>x.dados);
+  if(!amigos.some(a=>a.id==uid))enviado='';
+  publica();
+  const t=JSON.stringify(amigos);
+  if(t!=ultimo){ultimo=t;if(S&&!V&&(tab=='jogo'||tab=='sala'))render()}
+ };
+ ler();setInterval(ler,4000);
+}
+function entra(novo){
+ const c=novo?Math.random().toString(36).slice(2,7).toUpperCase():$('cod').value.toUpperCase().replace(/[^A-Z0-9]/g,'');
+ if(c.length!=5)return;
+ poeL('raeSala',c);try{localStorage.removeItem(K)}catch(e){}location.reload();
+}
+async function tira(id){if(db)await db.from('jogadores').delete().eq('sala',S.sala).eq('id',id)}
+const formSala=()=>`${btn('Criar sala','entra(true)')} <input id="cod" placeholder="Código" maxlength="5" size="7"> ${btn('Entrar','entra()')}<p>Criar ou entrar em uma sala começa uma carreira nova neste aparelho.</p>`;
+const painel=()=>S.sala?`<p>Código da sala: <b>${esc(S.sala)}</b>. ${estadoSala}</p><table><tr><th>Jogador<th>Clube<th>Ano<th>J<th>G<th>A<th>Força<th></tr>${[...amigos].sort((a,b)=>b.g-a.g).map(a=>`<tr class="${a.id==uid?'me':''}"><td>${esc(a.nome)}<td>${esc(a.club)}<td>${+a.ano}<td>${+a.j}<td>${+a.g}<td>${+a.a}<td>${+a.f}<td>${a.id==uid?'':btn('Tirar',`tira('${String(a.id).replace(/[^a-z0-9]/g,'')}')`)}`).join('')}</table>`:formSala();
+function abrev(s){const p=s.split(' ');return(p.length>1?p[0][0]+'. '+p[p.length-1]:s).slice(0,11)}
+function nomes(t){
+ const c=t?V.m.a:V.m.h,e=clubs[c].e,r=Array(11).fill('');
+ let mapa=[[],[9],[5,9],[0,5,9],[0,2,7,9],[0,2,5,7,9]][e.length]||[...Array(11).keys()];
+ if(e.length<5&&/Juventude|Novorizontino|Vila Nova|Fortaleza/.test(c))mapa=[5,7,9,10];
+ e.slice(0,11).forEach((x,i)=>r[mapa[i]]=x);
+ const res=elenco(c).slice(e.length);r.forEach((x,i)=>{if(!x)r[i]=res.shift()||''});
+ if(V.m.joga&&V.t>=V.m.entra&&t==(V.m.casa?0:1)){
+  const k={Goleiro:0,Zagueiro:2,Meia:5,Atacante:9}[S.pos];
+  if(r[k]){const v=r.indexOf('',1);if(v>0)r[v]=r[k]}
+  r[k]=S.nome;
+ }
+ return r;
+}
+let AC=null,vol,mudo=false,pulando=false;
+function somLiga(){
+ try{
+  AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume();
+  if(!vol){
+   const b=AC.createBuffer(1,AC.sampleRate*3,AC.sampleRate),d=b.getChannelData(0);let u=0;
+   for(let i=0;i<d.length;i++){u=(u+.04*(Math.random()*2-1))/1.02;d[i]=u*3}
+   const src=AC.createBufferSource(),f=AC.createBiquadFilter();src.buffer=b;src.loop=true;f.type='bandpass';f.frequency.value=600;f.Q.value=.5;
+   vol=AC.createGain();src.connect(f);f.connect(vol);vol.connect(AC.destination);src.start();
+  }
+  vol.gain.cancelScheduledValues(AC.currentTime);vol.gain.value=mudo?0:.5;
+ }catch(e){}
+}
+function grito(){
+ if(mudo||pulando||!vol)return;
+ try{
+  const t=AC.currentTime;
+  vol.gain.cancelScheduledValues(t);vol.gain.setValueAtTime(2.5,t);vol.gain.linearRampToValueAtTime(.5,t+4);
+  for(let i=0;i<14;i++){
+   const o=AC.createOscillator(),g=AC.createGain(),f=AC.createBiquadFilter();
+   o.type='sawtooth';o.frequency.setValueAtTime(150+Math.random()*220,t);o.frequency.linearRampToValueAtTime(130+Math.random()*180,t+2.5);
+   f.type='bandpass';f.frequency.value=500+Math.random()*350;f.Q.value=3;
+   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.09,t+.2+Math.random()*.3);g.gain.linearRampToValueAtTime(0,t+3);
+   o.connect(f);f.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+3);
+  }
+  const v=new SpeechSynthesisUtterance('Goooooooool!');v.lang='pt-BR';v.pitch=1.3;speechSynthesis.cancel();speechSynthesis.speak(v);
+ }catch(e){}
+}
+function somPara(){try{if(vol)vol.gain.setTargetAtTime(0,AC.currentTime+3,.8)}catch(e){}}
+function som(){mudo=!mudo;try{if(vol){vol.gain.cancelScheduledValues(AC.currentTime);vol.gain.value=mudo?0:.5}if(mudo)speechSynthesis.cancel()}catch(e){}$('bs').textContent=mudo?'Ligar som':'Desligar som'}
+function joga(){
+ if(!posso())return render();
+ const m=prep();if(m.joga&&Math.random()<.55)m.lm=m.entra+5+R(80-m.entra);
+ V={m,t:0,g:[0,0]};
+ $('app').innerHTML=box('Partida ao vivo',`<div id="pl"></div><div class="campo" id="campo"><u></u><s></s><b class="gl"></b><b class="gl d"></b>${Array.from({length:22},(_,k)=>`<i class="${k>10?'f':''}"></i>`).join('')}<em id="bola"></em></div><div id="ctl">${btn('Pausar','ritmo(0)')}${btn('Normal','ritmo(1)')}${btn('Rápido','ritmo(3)')}${btn('Pular','pular()')}<button id="bs" onclick="som()">${mudo?'Ligar som':'Desligar som'}</button></div><div id="lance"></div><div id="com"></div>`);
+ somLiga();move();poe($('bola'),50,50);placar();ritmo(1);
+}
+function sim(n){while(n--&&!S.offers&&posso())play();render()}
+function classif(){return Object.entries(S.tab).sort((a,b)=>b[1].p-a[1].p||b[1].v-a[1].v||(b[1].gp-b[1].gc)-(a[1].gp-a[1].gc))}
+
+function fim(){
+ if(S.fase=='est'){
+  const e=est(),camp=classif()[0][0];
+  if(camp==S.club&&S.st.j)S.titulos.push(`${e[0]} ${S.year} (${S.club})`);
+  noticia(`[Jogo, ${S.year}] ${camp} é campeão: ${e[0]}`);
+  S.log+=`<br>Fim do ${e[0]}. Campeão: <b>${camp}</b>. Agora começa a ${clubs[S.club].lg}.`;
+  S.fase='nac';montar(lg());return;
+ }
+ const c=classif(),pos=c.findIndex(e=>e[0]==S.club)+1,s=S.st,m=s.j?s.n/s.j:0;
+ if(pos==1&&s.j)S.titulos.push(`${clubs[S.club].lg} ${S.year} (${S.club})`);
+ if(m>=7.4&&s.j>=25&&s.g+s.a>=20)S.titulos.push(`Craque da temporada ${S.year}`);
+ S.hist.push(`<tr><td>${S.year}</td><td>${S.club}</td><td>${s.j}</td><td>${s.g}</td><td>${s.a}</td><td>${m.toFixed(1)}</td><td>${pos}º</td></tr>`);
+ S.lg=S.lg||{};S.offers=propostas(m||6);if(S.pre&&S.pre!=S.club&&!S.offers.includes(S.pre))S.offers.unshift(S.pre);S.pre=null;
+ acesso();
+ S.log=`Fim de ${S.year}. Campeão: <b>${c[0][0]}</b>. Seu time terminou em ${pos}º.`;
+}
+function assina(n){
+ if(atrasados(S.year+1).length)return render();
+ S.gt=(S.gt||0)+S.st.g;S.st.g=0;
+ if(n!=S.club){noticia(`[Jogo, ${S.year}] OFICIAL: ${esc(S.nome)} é do ${n}`);S.club=n;S.conf=50}
+ S.year++;S.age++;
+ if(S.age>31)for(const k in S.at)S.at[k]-=R(3);
+ if(S.age>38){S.fimc=true}else season();
+ render();
+}
+function treina(k){if(S.xp>=8&&S.at[k]<99){S.xp-=8;S.at[k]++;render()}}
+function edit(){
+ const t=$('el').value,limpa=v=>v.split(/[,\n;]/).map(x=>x.replace(/^\s*\d+[\s.\-]*/,'').replace(/\*/g,'').trim()).filter(Boolean);
+ let n=0;
+ const poe2=(c,v)=>{if(clubs[c]){S.el[c]=clubs[c].e=limpa(v);n++}};
+ if(t.includes(':'))t.split('\n').forEach(l=>{const p=l.split(':');if(p[1])poe2(p[0].trim(),p[1])});else poe2(S.ver,t);
+ msg=n+' elenco(s) salvo(s).';render();
+}
+function novo(){
+ if(tab!='apagar'){tab='apagar';return render()}
+ S=null;tab='jogo';try{localStorage.removeItem(K)}catch(e){}location.reload();
+}
+
+function render(){
+ const A=$('app');
+ if(!S){A.innerHTML=box('Crie seu jogador (17 anos)',`<input id="nm" placeholder="Nome do jogador" maxlength="24"> <select id="ps"><option>Atacante<option>Meia<option>Zagueiro<option>Goleiro</select> <select id="cl">${[...lg0].reverse().map(n=>`<option>${n}`).join('')}</select><br>${btn('Começar carreira','create()')}<p>Clubes fortes dão menos chance a um novato.</p>`)+box('Jogar com amigos',sala()?`<p>Você vai entrar na sala <b>${esc(sala())}</b>.</p>`:formSala());return}
+ save();
+ let h=['jogo','tabela','mercado','elencos','carreira','sala'].map(t=>btn(t[0].toUpperCase()+t.slice(1),`tab='${t}';msg='';render()`)).join('');
+ h+=box(`${esc(S.nome)}, ${S.pos}, força ${ovr()}`,`${S.club} | ${S.age} anos | temporada ${S.year} | ${escala()}<br>Confiança do técnico: ${Math.round(S.conf)}% | J ${S.st.j}, G ${S.st.g}, A ${S.st.a}`);
+ if(tab=='jogo'){
+  if(S.fimc)h+=box('Aposentadoria','Sua carreira terminou. Veja a aba Carreira.');
+  else if(S.offers)h+=box('Janela de transferências',`<p>${S.log}</p>${atrasados(S.year+1).length?espera(atrasados(S.year+1)):''}${S.offers.map(n=>btn(`Assinar com ${n} (força ${clubs[n].f})`,`assina('${n}')`)).join('')||'<p>Nenhuma proposta.</p>'}<br>${btn('Ficar no '+S.club,`assina('${S.club}')`)}`);
+  else{
+   const p=S.fix[S.rod].find(p=>p.includes(S.club));
+   let c=`<p><b>${p[0]} x ${p[1]}</b></p>`;
+   c+=posso()?'':espera(atrasados(progresso()-.03));c+=btn('Jogar partida','joga()')+btn('Simular 5','sim(5)')+btn('Simular temporada','sim(99)');
+   h+=box(`Rodada ${S.rod+1} de ${S.fix.length}`,c)+box('Última partida',S.log);
+  }
+  h+=box(`Treino: ${S.xp} pontos (8 por melhoria)`,Object.entries(S.at).map(([k,v])=>btn(`${k} ${v} +`,`treina('${k}')`)).join(''));
+ }
+ if(tab=='mercado'){const r=S.merc=='real';h+=btn(r?'● Real':'Real',"S.merc='real';render()")+btn(r?'Jogo':'● Jogo',"S.merc='jogo';render()");h+=r?box('Filtrar por time',filtros())+box('Busca automática',aovivo())+box('Confirmadas (dezembro de 2026)',lista(OK)||'<p>Nada sobre este time.</p>')+box('Especulações (ainda não oficiais)',lista(ESP)||'<p>Nada sobre este time.</p>'):box('Propostas para você',(S.prop||[]).map(n=>btn(`Pré-contrato: ${n} (${clubs[n].lg})`,`acerta('${n}')`)).join('')||(S.pre?'Pré-contrato assinado: '+S.pre:S.offers?'Responda na aba Jogo.':'Propostas chegam no meio e no fim da temporada.'))+box('Notícias do jogo',(S.news||[]).filter(t=>!t.startsWith('[Real')).map(t=>`<p>${t}</p>`).join('')||'Sem notícias ainda.');}
+ if(tab=='sala')h+=box('Jogar com amigos',painel());
+ if(tab=='tabela')h+=box(S.fase=='est'?est()[0]:clubs[S.club].lg,'<table><tr><th>#<th>Time<th>P<th>V<th>SG</tr>'+classif().map(([n,t],i)=>`<tr class="${n==S.club?'me':''}"><td>${i+1}<td>${n}<td>${t.p}<td>${t.v}<td>${t.gp-t.gc}`).join('')+'</table>');
+ if(tab=='elencos'){
+  S.ver=S.ver||S.club;
+  h+=box('Elencos',`<select onchange="S.ver=this.value;msg='';render()">${Object.keys(clubs).map(n=>`<option ${n==S.ver?'selected':''}>${n}`).join('')}</select> ${clubs[S.ver].lg}<table>${elenco(S.ver).map((x,i)=>`<tr><td>${i+1}<td>${esc(x)}`).join('')}</table><p>* nome fictício, para completar o elenco.</p><p>Cole os nomes reais (um por linha ou separados por vírgula). Para vários clubes de uma vez, use uma linha por clube: Ceará: Nome, Nome, Nome</p><textarea id="el">${esc(clubs[S.ver].e.join(', '))}</textarea>${btn('Salvar elenco','edit()')} ${msg}`);
+ }
+ if(tab=='carreira'||tab=='apagar')h+=box('Histórico','<table><tr><th>Ano<th>Clube<th>J<th>G<th>A<th>Nota<th>Pos.</tr>'+S.hist.join('')+'</table><p>Títulos: '+(S.titulos.join(', ')||'nenhum ainda')+'</p>'+btn(tab=='apagar'?'Confirmar: apagar tudo':'Nova carreira','novo()'));
+ A.innerHTML=h;
+}
+const lg0=Object.keys(clubs).filter(n=>clubs[n].lg.startsWith('Série'));
+render();
+atualizar();
+liga();
+</script></body></html>
