@@ -21,3 +21,12 @@ Crie um repositório e envie o conteúdo desta pasta (o `package.json` fica na r
 - No plano gratuito o Render "dorme" sem uso; o primeiro acesso demora.
 - As notícias vêm do Google Notícias (RSS) e não alteram os elencos.
 - A carreira fica salva no navegador de cada jogador; o Supabase guarda só o placar da sala.
+
+
+## Multiplayer da sala
+- Presença online com heartbeat (participante é considerado online por até 40 segundos após a última atualização).
+- Lista de participantes com destaque visual para os outros jogadores.
+- Transmissão de acompanhamento da partida: placar, minuto, posição aproximada da bola e último evento, atualizados pela sala.
+- Rankings da sala: gols, assistências e média das notas.
+- As estatísticas acumuladas são publicadas no JSONB `dados` da tabela `jogadores`; não é necessário alterar o SQL existente.
+- Cada carreira continua sendo simulada no dispositivo do respectivo participante. A transmissão é de acompanhamento e não sincroniza comandos/controle da partida entre dispositivos.
