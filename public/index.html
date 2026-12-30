@@ -52,7 +52,15 @@ const D='Ferroviário:56,Confiança:56,Itabaiana:54,Tombense:56,CSA:57,Retrô:55
 const PN='João,Lucas,Gabriel,Matheus,Pedro,Rafael,Bruno,Felipe,Thiago,Vitor,Caio,Igor,Diego,André,Wesley,Kauã,Renan,Danilo,Juninho,Marlon'.split(',');
 const SN='Silva,Santos,Souza,Lima,Alves,Costa,Rocha,Ribeiro,Gomes,Martins,Araújo,Barbosa,Moura,Nunes,Teixeira,Freitas,Cardoso,Moreira,Batista,Farias'.split(',');
 function elenco(n){
- const r=[...clubs[n].e];let h=[...n].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);
+ const r=[...clubs[n].e];
+ // Jogadores criados por outros participantes da mesma sala integram o elenco compartilhado.
+ if(S&&S.sala&&Array.isArray(amigos)){
+  amigos.filter(a=>a&&a.club===n&&typeof a.nome==='string'&&a.nome.trim())
+   .sort((a,b)=>String(a.id).localeCompare(String(b.id)))
+   .forEach(a=>{if(!r.includes(a.nome))r.push(a.nome)});
+  if(S.club===n&&S.nome&&!r.includes(S.nome))r.push(S.nome);
+ }
+ let h=[...n].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);
  while(r.length<22){h=(Math.imul(h,1103515245)+12345)>>>0;const x=PN[(h>>>8)%20]+' '+SN[(h>>>18)%20]+'*';if(!r.includes(x))r.push(x)}
  return r;
 }
@@ -305,7 +313,7 @@ const posso=()=>!atrasados(progresso()-.03).length;
 const espera=l=>'<p>Esperando: '+l.map(a=>esc(a.nome)).join(', ')+'</p>';
 async function publica(){
  if(!db||!S||!S.sala)return;
- const d={id:uid,nome:S.nome,club:S.club,ano:S.year,p:progresso(),j:S.st.j,g:(S.gt||0)+S.st.g,a:S.st.a,f:ovr()},t=JSON.stringify(d);
+ const d={id:uid,nome:S.nome,pos:S.pos,club:S.club,ano:S.year,p:progresso(),j:S.st.j,g:(S.gt||0)+S.st.g,a:S.st.a,f:ovr()},t=JSON.stringify(d);
  if(t==enviado)return;enviado=t;
  const{error}=await db.from('jogadores').upsert({sala:S.sala,id:uid,dados:d});
  if(error){enviado='';estadoSala='Erro ao gravar na sala: '+esc(error.message)}
@@ -334,19 +342,32 @@ function entra(novo){
 }
 async function tira(id){if(db)await db.from('jogadores').delete().eq('sala',S.sala).eq('id',id)}
 const formSala=()=>`${btn('Criar sala','entra(true)')} <input id="cod" placeholder="Código" maxlength="5" size="7"> ${btn('Entrar','entra()')}<p>Criar ou entrar em uma sala começa uma carreira nova neste aparelho.</p>`;
-const painel=()=>S.sala?`<p>Código da sala: <b>${esc(S.sala)}</b>. ${estadoSala}</p><table><tr><th>Jogador<th>Clube<th>Ano<th>J<th>G<th>A<th>Força<th></tr>${[...amigos].sort((a,b)=>b.g-a.g).map(a=>`<tr class="${a.id==uid?'me':''}"><td>${esc(a.nome)}<td>${esc(a.club)}<td>${+a.ano}<td>${+a.j}<td>${+a.g}<td>${+a.a}<td>${+a.f}<td>${a.id==uid?'':btn('Tirar',`tira('${String(a.id).replace(/[^a-z0-9]/g,'')}')`)}`).join('')}</table>`:formSala();
+const painel=()=>S.sala?`<p>Código da sala: <b>${esc(S.sala)}</b>. ${estadoSala}</p><p>Os personagens dos participantes que escolherem o mesmo clube passam a fazer parte do elenco compartilhado e podem aparecer juntos nas escalações.</p><table><tr><th>Jogador<th>Posição<th>Clube<th>Ano<th>J<th>G<th>A<th>Força<th></tr>${[...amigos].sort((a,b)=>b.g-a.g).map(a=>`<tr class="${a.id==uid?'me':''}"><td>${esc(a.nome)}<td>${esc(a.pos||'—')}<td>${esc(a.club)}<td>${+a.ano}<td>${+a.j}<td>${+a.g}<td>${+a.a}<td>${+a.f}<td>${a.id==uid?'':btn('Tirar',`tira('${String(a.id).replace(/[^a-z0-9]/g,'')}')`)}`).join('')}</table>`:formSala();
 function abrev(s){const p=s.split(' ');return(p.length>1?p[0][0]+'. '+p[p.length-1]:s).slice(0,11)}
 function nomes(t){
- const c=t?V.m.a:V.m.h,e=clubs[c].e,r=Array(11).fill('');
+ const c=t?V.m.a:V.m.h,e=clubs[c].e,r=Array(11).fill(''),ocupadas=new Set();
  let mapa=[[],[9],[5,9],[0,5,9],[0,2,7,9],[0,2,5,7,9]][e.length]||[...Array(11).keys()];
  if(e.length<5&&/Juventude|Novorizontino|Vila Nova|Fortaleza/.test(c))mapa=[5,7,9,10];
- e.slice(0,11).forEach((x,i)=>r[mapa[i]]=x);
- const res=elenco(c).slice(e.length);r.forEach((x,i)=>{if(!x)r[i]=res.shift()||''});
+ e.slice(0,11).forEach((x,i)=>{const slot=mapa[i];if(slot!==undefined){r[slot]=x;ocupadas.add(slot)}});
+ const colegas=(Array.isArray(amigos)?amigos:[])
+  .filter(a=>a&&a.club===c&&a.nome&&a.nome.trim())
+  .sort((a,b)=>String(a.id).localeCompare(String(b.id)));
+ const nomesSala=colegas.map(a=>a.nome);
+ if(S&&S.sala&&S.club===c&&S.nome&&!nomesSala.includes(S.nome))nomesSala.push(S.nome);
+ const base=elenco(c).filter(x=>!nomesSala.includes(x)),res=base.slice(e.length);
+ let idx=0;r.forEach((x,i)=>{if(!x)r[i]=res[idx++]||''});
  if(V.m.joga&&V.t>=V.m.entra&&t==(V.m.casa?0:1)){
   const k={Goleiro:0,Zagueiro:2,Meia:5,Atacante:9}[S.pos];
-  if(r[k]){const v=r.indexOf('',1);if(v>0)r[v]=r[k]}
-  r[k]=S.nome;
+  if(r[k]){const v=[1,2,3,4,5,6,7,8,9,10].find(i=>!ocupadas.has(i)&&i!==k);if(v!==undefined)r[v]=r[k]}
+  r[k]=S.nome;ocupadas.add(k);
  }
+ // Os companheiros substituem apenas nomes fictícios, preservando os jogadores reais do elenco e o personagem local.
+ const vagas={Goleiro:[0],Zagueiro:[2,3,4,1],Meia:[5,6,7,8,4,3],Atacante:[9,10,8,7,6]};
+ colegas.filter(a=>a.id!==uid).forEach(a=>{
+  const opcoes=vagas[a.pos]||[5,6,7,8,2,3,4,9,10,1];
+  const slot=opcoes.find(k=>!ocupadas.has(k));
+  if(slot!==undefined){r[slot]=a.nome;ocupadas.add(slot)}
+ });
  return r;
 }
 let AC=null,vol,mudo=false,pulando=false;
@@ -449,7 +470,7 @@ function render(){
  if(tab=='tabela')h+=box(S.fase=='est'?est()[0]:clubs[S.club].lg,'<table><tr><th>#<th>Time<th>P<th>V<th>SG</tr>'+classif().map(([n,t],i)=>`<tr class="${n==S.club?'me':''}"><td>${i+1}<td>${n}<td>${t.p}<td>${t.v}<td>${t.gp-t.gc}`).join('')+'</table>');
  if(tab=='elencos'){
   S.ver=S.ver||S.club;
-  h+=box('Elencos',`<select onchange="S.ver=this.value;msg='';render()">${Object.keys(clubs).map(n=>`<option ${n==S.ver?'selected':''}>${n}`).join('')}</select> ${clubs[S.ver].lg}<table>${elenco(S.ver).map((x,i)=>`<tr><td>${i+1}<td>${esc(x)}`).join('')}</table><p>* nome fictício, para completar o elenco.</p><p>Cole os nomes reais (um por linha ou separados por vírgula). Para vários clubes de uma vez, use uma linha por clube: Ceará: Nome, Nome, Nome</p><textarea id="el">${esc(clubs[S.ver].e.join(', '))}</textarea>${btn('Salvar elenco','edit()')} ${msg}`);
+  h+=box('Elencos',`<select onchange="S.ver=this.value;msg='';render()">${Object.keys(clubs).map(n=>`<option ${n==S.ver?'selected':''}>${n}`).join('')}</select> ${clubs[S.ver].lg}<table>${elenco(S.ver).map((x,i)=>`<tr><td>${i+1}<td>${esc(x)}`).join('')}</table><p>Participantes da sua sala que escolheram este clube aparecem no elenco compartilhado. * nomes fictícios para completar o elenco.</p><p>Cole os nomes reais (um por linha ou separados por vírgula). Para vários clubes de uma vez, use uma linha por clube: Ceará: Nome, Nome, Nome</p><textarea id="el">${esc(clubs[S.ver].e.join(', '))}</textarea>${btn('Salvar elenco','edit()')} ${msg}`);
  }
  if(tab=='carreira'||tab=='apagar')h+=box('Histórico','<table><tr><th>Ano<th>Clube<th>J<th>G<th>A<th>Nota<th>Pos.</tr>'+S.hist.join('')+'</table><p>Títulos: '+(S.titulos.join(', ')||'nenhum ainda')+'</p>'+btn(tab=='apagar'?'Confirmar: apagar tudo':'Nova carreira','novo()'));
  A.innerHTML=h;
